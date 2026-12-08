@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kedai Kopi Senja — Menu Sesuai Cuaca</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <p class="hero__eyebrow">Kedai Kopi</p>
+    <h1 class="hero__title">Senja</h1>
+    <p class="hero__tagline">Menu yang menyesuaikan langit hari ini.</p>
+  </header>
+
+  <main class="wrap">
+    <section class="cuaca" aria-live="polite">
+      <div class="cuaca__info">
+        <span class="cuaca__ikon" id="cuaca-ikon">⏳</span>
+        <div>
+          <p class="cuaca__label" id="cuaca-label">Mengecek cuaca…</p>
+          <p class="cuaca__detail" id="cuaca-detail">Izinkan akses lokasi untuk cuaca di tempatmu.</p>
+        </div>
+      </div>
+      <div class="cuaca__aksi">
+        <button type="button" class="btn" id="btn-lokasi">📍 Pakai lokasiku</button>
+        <label class="pilih">
+          <span>atau pilih cuaca:</span>
+          <select id="pilih-cuaca">
+            <option value="">— otomatis —</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="rekomendasi">
+      <div class="rekomendasi__head">
+        <div>
+          <h2>3 Rekomendasi untukmu</h2>
+          <p class="rekomendasi__pesan" id="pesan-cuaca"></p>
+        </div>
+        <button type="button" class="btn btn--ghost" id="btn-acak" disabled>🔄 Acak lagi</button>
+      </div>
+      <ol class="kartu-list" id="daftar-rekomendasi"></ol>
+    </section>
+
+    <section class="menu-lengkap">
+      <h2>Menu Lengkap</h2>
+      <div id="menu-lengkap"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Data cuaca dari <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Menu di halaman ini adalah contoh (dummy).</p>
+  </footer>
+
+  <script src="js/menu-data.js"></script>
+  <script src="js/rekomendasi.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

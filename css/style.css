@@ -1,0 +1,112 @@
+:root {
+  --bg: #fbf5ee;
+  --kertas: #ffffff;
+  --tinta: #2b1d14;
+  --redup: #7a6455;
+  --aksen: #d9642b;
+  --aksen-2: #8a3b1e;
+  --garis: #eadccd;
+  --langit-1: #f6a55c;
+  --langit-2: #c0475a;
+  --langit-3: #4b2f5e;
+  --radius: 16px;
+}
+
+body[data-cuaca="panas"]   { --langit-1: #ffd166; --langit-2: #f0803c; --langit-3: #d9442b; }
+body[data-cuaca="cerah"]   { --langit-1: #ffe29a; --langit-2: #f6a55c; --langit-3: #e0674a; }
+body[data-cuaca="berawan"] { --langit-1: #d8cfc4; --langit-2: #a78f8a; --langit-3: #6a5866; }
+body[data-cuaca="hujan"]   { --langit-1: #9fb3c8; --langit-2: #5e7391; --langit-3: #36415e; }
+body[data-cuaca="badai"]   { --langit-1: #6c6f8a; --langit-2: #3c3e5c; --langit-3: #1c1d30; }
+body[data-cuaca="dingin"]  { --langit-1: #cfe3ef; --langit-2: #8fb3cf; --langit-3: #56789e; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--tinta);
+  line-height: 1.5;
+}
+
+.hero {
+  text-align: center;
+  padding: 56px 20px 72px;
+  color: #fff;
+  background: linear-gradient(180deg, var(--langit-1), var(--langit-2) 55%, var(--langit-3));
+  transition: background 0.6s ease;
+}
+.hero__eyebrow { margin: 0; letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.8rem; opacity: 0.9; }
+.hero__title { margin: 4px 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(3rem, 10vw, 5rem); font-weight: 700; }
+.hero__tagline { margin: 0; opacity: 0.95; }
+
+.wrap { max-width: 880px; margin: -40px auto 0; padding: 0 16px 40px; }
+
+section { background: var(--kertas); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: 0 6px 24px rgba(43, 29, 20, 0.08); }
+h2 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 1.4rem; }
+
+.cuaca { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.cuaca__info { display: flex; gap: 14px; align-items: center; }
+.cuaca__ikon { font-size: 2.6rem; line-height: 1; }
+.cuaca__label { margin: 0; font-weight: 700; font-size: 1.15rem; }
+.cuaca__detail { margin: 0; color: var(--redup); font-size: 0.9rem; }
+.cuaca__aksi { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.pilih { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; color: var(--redup); }
+select { font: inherit; padding: 8px 10px; border: 1px solid var(--garis); border-radius: 10px; background: #fff; color: var(--tinta); }
+
+.btn {
+  font: inherit; font-weight: 600; cursor: pointer;
+  padding: 9px 14px; border-radius: 999px; border: none;
+  background: var(--aksen); color: #fff;
+}
+.btn:hover { background: var(--aksen-2); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn--ghost { background: transparent; color: var(--aksen); border: 1px solid var(--aksen); }
+.btn--ghost:hover { background: var(--aksen); color: #fff; }
+.btn:focus-visible, select:focus-visible { outline: 3px solid var(--langit-1); outline-offset: 2px; }
+
+.rekomendasi__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.rekomendasi__pesan { margin: 0; color: var(--redup); }
+
+.kartu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: nomor; }
+.kartu {
+  position: relative; counter-increment: nomor;
+  border: 1px solid var(--garis); border-radius: var(--radius);
+  overflow: hidden; display: flex; flex-direction: column;
+  animation: muncul 0.4s ease both;
+}
+.kartu:nth-child(2) { animation-delay: 0.08s; }
+.kartu:nth-child(3) { animation-delay: 0.16s; }
+.kartu::before {
+  content: "#" counter(nomor);
+  position: absolute; top: 10px; left: 12px;
+  font-weight: 700; font-size: 0.8rem; color: #fff;
+  background: rgba(0, 0, 0, 0.25); padding: 2px 8px; border-radius: 999px;
+}
+.kartu__emoji {
+  font-size: 3.4rem; text-align: center; padding: 22px 0;
+  background: linear-gradient(135deg, var(--langit-1), var(--langit-2));
+}
+.kartu__isi { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.kartu__kategori { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--aksen); font-weight: 700; }
+.kartu__nama { margin: 2px 0 6px; font-size: 1.1rem; }
+.kartu__desk { margin: 0 0 10px; color: var(--redup); font-size: 0.9rem; flex: 1; }
+.kartu__harga { margin: 0; font-weight: 700; }
+
+@keyframes muncul { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.grup { margin-top: 16px; }
+.grup__judul { margin: 0 0 6px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--aksen); }
+.grup__list { list-style: none; margin: 0; padding: 0; }
+.baris { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; }
+.baris__titik { flex: 1; border-bottom: 1px dotted var(--garis); }
+.baris__harga { font-variant-numeric: tabular-nums; color: var(--redup); }
+
+.footer { text-align: center; color: var(--redup); font-size: 0.85rem; padding: 0 16px 32px; }
+.footer a { color: var(--aksen); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kartu { animation: none; }
+  .hero { transition: none; }
+}
