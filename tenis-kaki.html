@@ -33,9 +33,15 @@
   .log{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #2a4034;font-size:.9rem}
   .work{background:#1f3d14!important}.rest{background:#3a1f1b!important}
   .tag{display:inline-block;background:#2a4034;border-radius:6px;padding:1px 7px;font-size:.72rem;margin-right:4px;color:var(--tx)}
+  .art{display:flex;gap:8px;margin:8px 0 6px}
+  .art figure{flex:1;margin:0;background:#12221a;border-radius:10px;padding:4px;text-align:center}
+  .art svg{width:100%;height:auto;display:block}
+  .art figure:only-child{max-width:60%;margin:0 auto}
+  .art figcaption{font-size:.72rem;color:var(--mut)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="ah" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ffb020"/></marker></defs></svg>
 <header>
   <h1>🎾 Kaki <span>Tenis</span></h1>
   <p>Latihan kekuatan & kelincahan kaki untuk permainan tenis Anda.</p>
@@ -133,7 +139,46 @@ const EX=[
  {n:"Skater jump",k:"Kelincahan",d:"3×10",t:"Lompat lateral satu kaki ke kaki lain; latih tolakan & pendaratan stabil."}
 ];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-$('#exList').innerHTML=EX.map(e=>`<div class="card"><div class="meta"><span class="tag">${e.k}</span>${e.d}</div><h3>${e.n}</h3><p>${e.t}</p></div>`).join('');
+
+/* ilustrasi: pose figur garis (tampak samping/depan), 100x100 per bingkai */
+const P=(n,h,ka,fa,kb,fb,ea,wa,eb,wb)=>({n,h,l:[[ka,fa],[kb,fb]],a:[[ea,wa],[eb,wb]]});
+const mv=(p,dx,dy)=>{const f=q=>[q[0]+dx,q[1]+dy];return {n:f(p.n),h:f(p.h),l:p.l.map(l=>l.map(f)),a:p.a.map(l=>l.map(f))};};
+const mir=p=>{const f=q=>[100-q[0],q[1]];return {n:f(p.n),h:f(p.h),l:p.l.map(l=>l.map(f)),a:p.a.map(l=>l.map(f))};};
+const STAND=P([50,22],[50,48],[52,70],[54,92],[48,70],[46,92],[56,36],[62,44],[46,36],[50,46]);
+const FRONT=P([50,22],[50,48],[54,70],[56,92],[46,70],[44,92],[60,34],[64,46],[40,34],[36,46]);
+const pl=(a,c,w=3.2)=>`<polyline points="${a.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function fig(p,arrows=[],extra=''){
+  const dx=p.n[0]-p.h[0],dy=p.n[1]-p.h[1],L=Math.hypot(dx,dy)||1,hd=[p.n[0]+dx/L*8,p.n[1]+dy/L*8];
+  return `<svg viewBox="0 0 100 100"><line x1="4" y1="93" x2="96" y2="93" stroke="#3b5646" stroke-width="1.5"/>${extra}`
+   +pl([p.h,...p.l[1]],'#6f8f5a')+pl([p.n,...p.a[1]],'#6f8f5a')
+   +pl([p.n,p.h],'#c6f135',4)+pl([p.h,...p.l[0]],'#c6f135')+pl([p.n,...p.a[0]],'#c6f135')
+   +`<circle cx="${hd[0]}" cy="${hd[1]}" r="6" fill="#c6f135"/>`
+   +arrows.map(a=>`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="#ffb020" stroke-width="2.5" marker-end="url(#ah)"/>`).join('')+`</svg>`;
+}
+const rungs=[...Array(5)].map((_,i)=>`<rect x="${10+i*16}" y="90" width="12" height="5" fill="none" stroke="#ffb020" stroke-width="1"/>`).join('');
+const SQ=P([48,42],[38,66],[58,70],[52,90],[56,72],[48,90],[58,42],[72,42],[56,44],[70,44]);
+const run1=P([52,22],[50,48],[50,70],[50,92],[66,56],[60,72],[44,38],[52,30],[60,40],[64,32]);
+const run2=P([52,22],[50,48],[66,56],[60,72],[50,70],[50,92],[60,40],[64,32],[44,38],[52,30]);
+const SPL=P([50,36],[50,60],[66,72],[66,88],[34,72],[34,88],[42,48],[38,56],[58,48],[62,56]);
+const SKT=P([42,28],[36,52],[34,72],[30,92],[46,70],[58,78],[50,40],[62,48],[34,40],[26,46]);
+const ART=[
+ [{p:STAND,a:[[14,30,14,62]]},{p:SQ,a:[[14,62,14,30]]}],
+ [{p:FRONT,a:[[60,14,90,14]]},{p:P([62,32],[62,58],[76,72],[80,92],[46,75],[30,92],[68,44],[64,38],[58,44],[62,38]),a:[[40,24,10,24]]}],
+ [{p:P([50,22],[50,48],[52,70],[54,92],[48,70],[46,92],[48,34],[50,50],[46,36],[44,50]),a:[[30,40,30,62]]},{p:P([46,38],[46,64],[66,66],[68,90],[36,86],[22,90],[44,50],[46,56],[42,50],[44,56]),a:[[30,62,30,40]]}],
+ [{p:P([50,22],[50,48],[50,70],[50,92],[52,66],[54,90],[56,36],[56,48],[46,36],[46,48]),a:[[80,30,80,56]]},{p:P([80,50],[50,52],[50,72],[50,92],[33,51],[18,50],[78,62],[78,76],[74,62],[74,76]),a:[[62,84,62,60]]}],
+ [{p:STAND,a:[[16,40,16,18]]},{p:mv(STAND,0,-8),a:[[16,18,16,40]]}],
+ [{p:P([26,64],[54,76],[70,82],[84,88],[68,83],[82,89],[24,86],[42,88],[26,86],[44,88]),a:[]}],
+ [{p:SQ,a:[[14,60,14,28]]},{p:mv(P([50,22],[50,48],[52,70],[54,92],[48,70],[46,92],[58,28],[66,16],[54,28],[62,14]),0,-8),a:[[14,28,14,60]]}],
+ [{p:FRONT,a:[]},{p:mv(SPL,0,-4),a:[[20,80,20,92],[80,80,80,92]]}],
+ [{p:run1,a:[]},{p:run2,a:[]}],
+ [{p:SPL,a:[[24,20,72,20]]},{p:mv(SPL,16,0),a:[[76,20,28,20]]}],
+ [{raw:`<svg viewBox="0 0 100 100"><path d="M50,84 L50,52 M50,48 L26,48 M22,48 L74,48 M78,48 L52,48 M50,52 L50,80" fill="none" stroke="#ffb020" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ah)"/>`+[['A',50,88],['B',50,46],['C',18,46],['D',82,46]].map(c=>`<polygon points="${c[1]-5},${c[2]+2} ${c[1]+5},${c[2]+2} ${c[1]},${c[2]-9}" fill="#ff7a3d"/><text x="${c[1]+8}" y="${c[2]+4}" font-size="9" fill="#eef5ea">${c[0]}</text>`).join('')+`<text x="50" y="18" font-size="7" fill="#9bb3a3" text-anchor="middle">A→B→C→B→D→B→A</text><text x="50" y="28" font-size="7" fill="#9bb3a3" text-anchor="middle">(tampak atas, jarak ±5 m)</text></svg>`}],
+ [{p:SKT,a:[[44,12,70,12]]},{p:mir(SKT),a:[[56,12,30,12]]}]
+];
+const CAP=[['Awal','Akhir'],['Awal','Akhir'],['Awal','Akhir'],['Awal','Akhir'],['Tumit turun','Naik jinjit'],['Tahan lurus'],['Jongkok','Lompat'],['Siap','Split-step'],['Kaki kiri','Kaki kanan'],['Geser ke kanan','Geser balik ke kiri'],['Rute drill'],['Tolak ke kanan','Tolak ke kiri']];
+const art=i=>`<div class="art">${ART[i].map((f,j)=>`<figure>${f.raw||fig(f.p,f.a,i===8?rungs:'')}<figcaption>${CAP[i][j]}</figcaption></figure>`).join('')}</div>`;
+$('#exList').innerHTML=EX.map((e,i)=>`<div class="card"><div class="meta"><span class="tag">${e.k}</span>${e.d}</div><h3>${e.n}</h3>${art(i)}<p>${e.t}</p></div>`).join('');
+
 
 /* navigasi */
 $$('nav button').forEach(b=>b.onclick=()=>{
