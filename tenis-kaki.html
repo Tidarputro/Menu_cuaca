@@ -33,15 +33,14 @@
   .log{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #2a4034;font-size:.9rem}
   .work{background:#1f3d14!important}.rest{background:#3a1f1b!important}
   .tag{display:inline-block;background:#2a4034;border-radius:6px;padding:1px 7px;font-size:.72rem;margin-right:4px;color:var(--tx)}
-  .art{display:flex;gap:8px;margin:8px 0 6px}
-  .art figure{flex:1;margin:0;background:#12221a;border-radius:10px;padding:4px;text-align:center}
-  .art svg{width:100%;height:auto;display:block}
-  .art figure:only-child{max-width:60%;margin:0 auto}
-  .art figcaption{font-size:.72rem;color:var(--mut)}
+  .stage{position:relative;background:#1a2f23;border-radius:14px;overflow:hidden;margin:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .stage svg{width:100%;height:auto;max-height:300px;display:block;margin:auto}
+  .stage .cap{position:absolute;left:8px;bottom:8px;font-size:.8rem;background:#0b130fd9;padding:3px 9px;border-radius:8px}
+  .stage .pp{position:absolute;right:8px;top:6px;font-size:.7rem;color:var(--mut);background:#0b130fa0;padding:2px 7px;border-radius:8px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs><marker id="ah" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ffb020"/></marker></defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16271e"/><stop offset="1" stop-color="#1f3a2b"/></linearGradient><marker id="ah" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ffb020"/></marker></defs></svg>
 <header>
   <h1>🎾 Kaki <span>Tenis</span></h1>
   <p>Latihan kekuatan & kelincahan kaki untuk permainan tenis Anda.</p>
@@ -140,44 +139,114 @@ const EX=[
 ];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
-/* ilustrasi: pose figur garis (tampak samping/depan), 100x100 per bingkai */
-const P=(n,h,ka,fa,kb,fb,ea,wa,eb,wb)=>({n,h,l:[[ka,fa],[kb,fb]],a:[[ea,wa],[eb,wb]]});
-const mv=(p,dx,dy)=>{const f=q=>[q[0]+dx,q[1]+dy];return {n:f(p.n),h:f(p.h),l:p.l.map(l=>l.map(f)),a:p.a.map(l=>l.map(f))};};
-const mir=p=>{const f=q=>[100-q[0],q[1]];return {n:f(p.n),h:f(p.h),l:p.l.map(l=>l.map(f)),a:p.a.map(l=>l.map(f))};};
-const STAND=P([50,22],[50,48],[52,70],[54,92],[48,70],[46,92],[56,36],[62,44],[46,36],[50,46]);
-const FRONT=P([50,22],[50,48],[54,70],[56,92],[46,70],[44,92],[60,34],[64,46],[40,34],[36,46]);
-const pl=(a,c,w=3.2)=>`<polyline points="${a.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-function fig(p,arrows=[],extra=''){
-  const dx=p.n[0]-p.h[0],dy=p.n[1]-p.h[1],L=Math.hypot(dx,dy)||1,hd=[p.n[0]+dx/L*8,p.n[1]+dy/L*8];
-  return `<svg viewBox="0 0 100 100"><line x1="4" y1="93" x2="96" y2="93" stroke="#3b5646" stroke-width="1.5"/>${extra}`
-   +pl([p.h,...p.l[1]],'#6f8f5a')+pl([p.n,...p.a[1]],'#6f8f5a')
-   +pl([p.n,p.h],'#c6f135',4)+pl([p.h,...p.l[0]],'#c6f135')+pl([p.n,...p.a[0]],'#c6f135')
-   +`<circle cx="${hd[0]}" cy="${hd[1]}" r="6" fill="#c6f135"/>`
-   +arrows.map(a=>`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="#ffb020" stroke-width="2.5" marker-end="url(#ah)"/>`).join('')+`</svg>`;
+/* ===== Ilustrasi & animasi atlet (SVG, tanpa gambar luar) ===== */
+const P=(...a)=>a; // urutan: leher, pinggul, lututD, kakiD, lututB, kakiB, sikuD, tanganD, sikuB, tanganB (D=depan, B=belakang)
+const mv=(p,dx,dy)=>p.map(q=>[q[0]+dx,q[1]+dy]);
+const mir=p=>p.map(q=>[100-q[0],q[1]]);
+const CH=[[1,2,3],[1,4,5],[0,6,7],[0,8,9]];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function mix(a,b,k){ // interpolasi pose, panjang tulang dijaga
+  const o=a.map((q,i)=>lp(q,b[i],k));
+  CH.forEach(([r,m,e])=>{
+    const l1=dist(a[r],a[m])*(1-k)+dist(b[r],b[m])*k, l2=dist(a[m],a[e])*(1-k)+dist(b[m],b[e])*k;
+    let d=[o[m][0]-o[r][0],o[m][1]-o[r][1]],L=Math.hypot(d[0],d[1])||1;
+    const M=[o[r][0]+d[0]/L*l1,o[r][1]+d[1]/L*l1];
+    d=[o[e][0]-o[m][0],o[e][1]-o[m][1]];L=Math.hypot(d[0],d[1])||1;
+    o[m]=M;o[e]=[M[0]+d[0]/L*l2,M[1]+d[1]/L*l2];
+  });
+  return o;
 }
-const rungs=[...Array(5)].map((_,i)=>`<rect x="${10+i*16}" y="90" width="12" height="5" fill="none" stroke="#ffb020" stroke-width="1"/>`).join('');
-const SQ=P([48,42],[38,66],[58,70],[52,90],[56,72],[48,90],[58,42],[72,42],[56,44],[70,44]);
+const C={skin:'#f2bf94',skinB:'#c98a60',shirt:'#c6f135',shirtB:'#8cae28',short:'#22345c',shortB:'#162240',shoe:'#ffffff',shoeB:'#bcc8bb'};
+const f1=x=>x.toFixed(1);
+const ln=(a,b,w,c)=>`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+function leg(h,k,f,back,face){
+  const d=face||((f[0]-h[0])>=0?1:-1);
+  return ln(h,k,8.5,back?C.skinB:C.skin)+ln(k,f,6,back?C.skinB:C.skin)+ln(h,lp(h,k,.55),9.6,back?C.shortB:C.short)
+   +`<ellipse cx="${f1(f[0]+d*3)}" cy="${f1(f[1]+1)}" rx="6" ry="3" fill="${back?C.shoeB:C.shoe}"/><rect x="${f1(f[0]+d*3-5.5)}" y="${f1(f[1]+2.6)}" width="11" height="1.3" rx=".6" fill="#ff7a3d"/>`;
+}
+function arm(s,e,w,back){
+  return ln(s,e,5.6,back?C.skinB:C.skin)+ln(e,w,4.6,back?C.skinB:C.skin)+ln(s,lp(s,e,.55),6.6,back?C.shirtB:C.shirt)+`<circle cx="${f1(w[0])}" cy="${f1(w[1])}" r="2.8" fill="${back?C.skinB:C.skin}"/>`;
+}
+function head(n,h,face){
+  const d=[n[0]-h[0],n[1]-h[1]],L=Math.hypot(d[0],d[1])||1,c=[n[0]+d[0]/L*9,n[1]+d[1]/L*9],f=face||0;
+  return ln(n,c,5,C.skin)+`<g transform="translate(${f1(c[0])},${f1(c[1])})"><circle r="6.6" fill="${C.skin}"/><path d="M-6.9,-.6A6.9,6.9 0 0 1 6.9,-.6Z" fill="#fff"/><rect x="-6.9" y="-1.8" width="13.8" height="1.8" fill="#ff7a3d"/>`
+   +(f?`<path d="M0,-1.8L${f*10.5},-.4L0,.2Z" fill="#fff"/><circle cx="${f*3}" cy="2.2" r=".95" fill="#2b2b2b"/>`:`<circle cx="-2.5" cy="2.2" r=".95" fill="#2b2b2b"/><circle cx="2.5" cy="2.2" r=".95" fill="#2b2b2b"/>`)+`</g>`;
+}
+function racket(e,w){
+  const d=[w[0]-e[0],w[1]-e[1]],L=Math.hypot(d[0],d[1])||1,u=[d[0]/L,d[1]/L],c=[w[0]+u[0]*15,w[1]+u[1]*15],ang=Math.atan2(u[1],u[0])*180/Math.PI-90;
+  return ln(w,[w[0]+u[0]*8,w[1]+u[1]*8],2,'#2b2b2b')+`<ellipse transform="translate(${f1(c[0])},${f1(c[1])}) rotate(${f1(ang)})" rx="5.6" ry="7.6" fill="rgba(255,255,255,.1)" stroke="#ffb020" stroke-width="1.6"/>`;
+}
+function body(p,ex){
+  const [n,h,kA,fA,kB,fB,eA,wA,eB,wB]=p,s=lp(n,h,.1),f=ex.face||0;
+  return leg(h,kB,fB,1,f)+arm(s,eB,wB,1)+ln(n,h,12,C.shirt)+ln(h,lp(h,n,.24),12.6,C.short)
+   +leg(h,kA,fA,0,f)+head(n,h,f)+arm(s,eA,wA,0)+(ex.rk?racket(eA,wA):'');
+}
+const stageSVG=(inner,shadow)=>`<svg viewBox="0 -14 140 114" preserveAspectRatio="xMidYMid meet"><rect y="-14" width="140" height="114" fill="url(#bgG)"/><rect y="93" width="140" height="7" fill="#2b5a3b"/><line x1="0" y1="93" x2="140" y2="93" stroke="rgba(255,255,255,.55)" stroke-width="1"/>${shadow||''}${inner}</svg>`;
+const rungs=[...Array(5)].map((_,i)=>`<rect x="${10+i*16}" y="89.5" width="12" height="6" fill="none" stroke="#ffb020" stroke-width="1.2"/>`).join('');
+
+/* pose kunci */
+const STAND=P([50,22],[50,48],[52,70],[54,92],[48,70],[46,92],[56,35],[60,46],[46,35],[50,46]);
+const HIPS=P([50,22],[50,48],[52,70],[54,92],[48,70],[46,92],[44,36],[50,48],[40,36],[46,48]);
+const FRONT=P([50,22],[50,48],[54,70],[56,92],[46,70],[44,92],[60,34],[52,38],[40,34],[48,38]);
+const SQ=P([47,42],[37,66],[58,70],[53,90],[56,72],[47,90],[58,42],[72,42],[56,44],[70,44]);
+const LL=P([62,32],[62,58],[76,72],[80,92],[46,75],[30,92],[72,42],[64,38],[52,42],[60,38]);
+const LUN=P([46,38],[46,64],[66,66],[68,90],[36,86],[22,90],[40,50],[46,56],[36,50],[42,56]);
+const RDL1=P([50,22],[50,48],[50,70],[50,92],[52,64],[54,86],[56,36],[56,48],[46,36],[46,48]);
+const RDL2=P([80,50],[50,52],[50,72],[50,92],[33,51],[18,50],[78,62],[78,76],[74,62],[74,76]);
+const AIR=P([50,22],[50,48],[52,70],[54,92],[48,70],[46,92],[58,28],[66,16],[54,28],[62,14]);
+const PL=P([26,64],[54,76],[70,82],[84,88],[68,83],[82,89],[24,86],[42,88],[26,86],[44,88]);
+const PL2=P([26,65],[54,79],[70,84],[84,88],[68,85],[82,89],[24,86],[42,88],[26,86],[44,88]);
+const RDY=P([50,36],[50,60],[66,72],[66,88],[34,72],[34,88],[60,50],[66,44],[40,50],[46,44]);
 const run1=P([52,22],[50,48],[50,70],[50,92],[66,56],[60,72],[44,38],[52,30],[60,40],[64,32]);
 const run2=P([52,22],[50,48],[66,56],[60,72],[50,70],[50,92],[60,40],[64,32],[44,38],[52,30]);
-const SPL=P([50,36],[50,60],[66,72],[66,88],[34,72],[34,88],[42,48],[38,56],[58,48],[62,56]);
 const SKT=P([42,28],[36,52],[34,72],[30,92],[46,70],[58,78],[50,40],[62,48],[34,40],[26,46]);
-const ART=[
- [{p:STAND,a:[[14,30,14,62]]},{p:SQ,a:[[14,62,14,30]]}],
- [{p:FRONT,a:[[60,14,90,14]]},{p:P([62,32],[62,58],[76,72],[80,92],[46,75],[30,92],[68,44],[64,38],[58,44],[62,38]),a:[[40,24,10,24]]}],
- [{p:P([50,22],[50,48],[52,70],[54,92],[48,70],[46,92],[48,34],[50,50],[46,36],[44,50]),a:[[30,40,30,62]]},{p:P([46,38],[46,64],[66,66],[68,90],[36,86],[22,90],[44,50],[46,56],[42,50],[44,56]),a:[[30,62,30,40]]}],
- [{p:P([50,22],[50,48],[50,70],[50,92],[52,66],[54,90],[56,36],[56,48],[46,36],[46,48]),a:[[80,30,80,56]]},{p:P([80,50],[50,52],[50,72],[50,92],[33,51],[18,50],[78,62],[78,76],[74,62],[74,76]),a:[[62,84,62,60]]}],
- [{p:STAND,a:[[16,40,16,18]]},{p:mv(STAND,0,-8),a:[[16,18,16,40]]}],
- [{p:P([26,64],[54,76],[70,82],[84,88],[68,83],[82,89],[24,86],[42,88],[26,86],[44,88]),a:[]}],
- [{p:SQ,a:[[14,60,14,28]]},{p:mv(P([50,22],[50,48],[52,70],[54,92],[48,70],[46,92],[58,28],[66,16],[54,28],[62,14]),0,-8),a:[[14,28,14,60]]}],
- [{p:FRONT,a:[]},{p:mv(SPL,0,-4),a:[[20,80,20,92],[80,80,80,92]]}],
- [{p:run1,a:[]},{p:run2,a:[]}],
- [{p:SPL,a:[[24,20,72,20]]},{p:mv(SPL,16,0),a:[[76,20,28,20]]}],
- [{raw:`<svg viewBox="0 0 100 100"><path d="M50,84 L50,52 M50,48 L26,48 M22,48 L74,48 M78,48 L52,48 M50,52 L50,80" fill="none" stroke="#ffb020" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ah)"/>`+[['A',50,88],['B',50,46],['C',18,46],['D',82,46]].map(c=>`<polygon points="${c[1]-5},${c[2]+2} ${c[1]+5},${c[2]+2} ${c[1]},${c[2]-9}" fill="#ff7a3d"/><text x="${c[1]+8}" y="${c[2]+4}" font-size="9" fill="#eef5ea">${c[0]}</text>`).join('')+`<text x="50" y="18" font-size="7" fill="#9bb3a3" text-anchor="middle">A→B→C→B→D→B→A</text><text x="50" y="28" font-size="7" fill="#9bb3a3" text-anchor="middle">(tampak atas, jarak ±5 m)</text></svg>`}],
- [{p:SKT,a:[[44,12,70,12]]},{p:mir(SKT),a:[[56,12,30,12]]}]
+
+const ANIM=[
+ {f:[STAND,SQ],face:1,mv:1.3,hold:.4,cap:['Berdiri tegak','Turun: pinggul ke belakang']},
+ {f:[FRONT,LL],face:0,mv:1.1,hold:.4,cap:['Berdiri','Langkah lebar ke samping']},
+ {f:[HIPS,LUN],face:1,mv:1.2,hold:.4,cap:['Berdiri, tangan di pinggang','Langkah maju, lutut 90°']},
+ {f:[RDL1,RDL2],face:1,mv:1.6,hold:.4,cap:['Satu kaki, tegak','Badan turun, kaki ke belakang']},
+ {f:[STAND,mv(STAND,0,-7)],face:1,mv:.9,hold:.3,cap:['Tumit turun','Naik jinjit']},
+ {f:[PL,PL2],face:-1,mv:1.8,hold:.1,cap:['Tahan: tubuh lurus, perut kencang','Tahan: tubuh lurus, perut kencang']},
+ {f:[SQ,mv(AIR,0,-6)],face:1,mv:.5,hold:.45,hop:6,cap:['Jongkok','Lompat setinggi mungkin']},
+ {f:[FRONT,mv(RDY,0,-6)],face:0,rk:1,mv:.35,hold:.7,hop:8,cap:['Siap menunggu','Split-step: lompat kecil, mendarat lebar']},
+ {f:[run1,run2],face:1,mv:.28,hold:.04,hop:3,under:rungs,cap:['Kaki kiri masuk','Kaki kanan masuk']},
+ {f:[RDY,mv(RDY,16,0)],face:0,rk:1,mv:.55,hold:.15,hop:2,cap:['Geser ke kanan','Geser balik, rendah, tanpa menyilang']},
+ {raw:1},
+ {f:[SKT,mir(SKT)],face:0,mv:.6,hold:.25,hop:10,cap:['Tolak ke kanan','Tolak ke kiri']}
 ];
-const CAP=[['Awal','Akhir'],['Awal','Akhir'],['Awal','Akhir'],['Awal','Akhir'],['Tumit turun','Naik jinjit'],['Tahan lurus'],['Jongkok','Lompat'],['Siap','Split-step'],['Kaki kiri','Kaki kanan'],['Geser ke kanan','Geser balik ke kiri'],['Rute drill'],['Tolak ke kanan','Tolak ke kiri']];
-const art=i=>`<div class="art">${ART[i].map((f,j)=>`<figure>${f.raw||fig(f.p,f.a,i===8?rungs:'')}<figcaption>${CAP[i][j]}</figcaption></figure>`).join('')}</div>`;
-$('#exList').innerHTML=EX.map((e,i)=>`<div class="card"><div class="meta"><span class="tag">${e.k}</span>${e.d}</div><h3>${e.n}</h3>${art(i)}<p>${e.t}</p></div>`).join('');
+function sample(ex,t){
+  const K=ex.f,n=K.length,seq=[];for(let i=0;i<n;i++)seq.push(i);for(let i=n-2;i>=1;i--)seq.push(i);
+  const m=seq.length,cyc=ex.hold+ex.mv,u=t%(m*cyc),si=Math.floor(u/cyc),r=u-si*cyc,a=seq[si],b=seq[(si+1)%m];
+  const q=r<ex.hold?0:(r-ex.hold)/ex.mv;
+  return {p:mix(K[a],K[b],ease(q)),hop:Math.sin(Math.PI*q),idx:q<.5?a:b};
+}
+const TW=[[50,84],[50,48],[18,48],[50,48],[82,48],[50,48],[50,84]],TL=['Sprint maju ke B','Geser ke C','Geser balik ke B','Geser ke D','Geser balik ke B','Mundur ke A'];
+function tdrill(t){
+  const seg=TW.slice(1).map((q,i)=>dist(TW[i],q)/32),pz=.4,tot=seg.reduce((a,b)=>a+b+pz,0);
+  let u=t%tot,i=0;while(u>seg[i]+pz){u-=seg[i]+pz;i++;}
+  const k=Math.min(1,u/seg[i]),pos=lp(TW[i],TW[i+1],k),ph=t*14;
+  const cones=[['A',50,88],['B',50,52],['C',18,52],['D',82,52]].map(c=>`<polygon points="${c[1]-5},${c[2]+3} ${c[1]+5},${c[2]+3} ${c[1]},${c[2]-8}" fill="#ff7a3d"/><text x="${c[1]+8}" y="${c[2]+2}" font-size="8" fill="#eef5ea">${c[0]}</text>`).join('');
+  const runner=`<g transform="translate(${f1(pos[0])},${f1(pos[1]-4)})"><ellipse cx="0" cy="3" rx="8" ry="4" fill="rgba(0,0,0,.3)"/><ellipse cx="-3" cy="${f1(8+Math.sin(ph)*2)}" rx="2.2" ry="3.4" fill="#fff"/><ellipse cx="3" cy="${f1(8-Math.sin(ph)*2)}" rx="2.2" ry="3.4" fill="#fff"/><ellipse cx="0" cy="0" rx="7.5" ry="3.6" fill="${C.shirt}"/><circle cx="-8" cy="0" r="2.4" fill="${C.skin}"/><circle cx="8" cy="0" r="2.4" fill="${C.skin}"/><circle cx="0" cy="-.5" r="3.6" fill="${C.skin}"/><path d="M-3.7,-.6A3.7,3.7 0 0 1 3.7,-.6Z" fill="#fff"/></g>`;
+  const svg=`<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid meet"><rect y="-14" width="140" height="114" fill="#1d4a37"/><g transform="translate(20,0)"><rect x="4" y="4" width="92" height="92" fill="none" stroke="rgba(255,255,255,.25)"/><line x1="4" y1="48" x2="96" y2="48" stroke="rgba(255,255,255,.12)"/><text x="50" y="14" font-size="6" fill="#9bb3a3" text-anchor="middle">NET (tampak atas)</text><path d="M50,84L50,48L18,48L82,48L50,48L50,84" fill="none" stroke="#ffb020" stroke-width="1.2" stroke-dasharray="3 3" opacity=".6"/>${cones}${runner}</g></svg>`;
+  return {svg,cap:TL[i]};
+}
+function renderAt(i,t){
+  const ex=ANIM[i];if(ex.raw)return tdrill(t);
+  const s=sample(ex,t),ys=Math.max(s.p[3][1],s.p[5][1]),air=Math.max(0,93-ys)+(ex.hop||0)*s.hop,fx=(s.p[3][0]+s.p[5][0])/2+20;
+  const sh=`<ellipse cx="${f1(fx)}" cy="94.5" rx="${f1(24*(1-Math.min(air,30)/60))}" ry="2.6" fill="rgba(0,0,0,.35)"/>`;
+  const inner=`<g transform="translate(20,0)">${ex.under||''}</g><g transform="translate(20,${f1(-(ex.hop||0)*s.hop)})">${body(s.p,ex)}</g>`;
+  return {svg:stageSVG(inner,sh),cap:ex.cap[s.idx]};
+}
+$('#exList').innerHTML=EX.map((e,i)=>`<div class="card"><div class="meta"><span class="tag">${e.k}</span>${e.d}</div><h3>${e.n}</h3><div class="stage" data-i="${i}"><div class="view"></div><span class="cap"></span><span class="pp">⏸ ketuk untuk jeda</span></div><p>${e.t}</p></div>`).join('');
+const stages=$$('.stage'),vis=new Set(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(s){const r=renderAt(+s.dataset.i,s.t);s.firstChild.innerHTML=r.svg;if(s.lastcap!==r.cap){s.lastcap=r.cap;s.children[1].textContent=r.cap;}}
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)));
+const setPP=s=>s.children[2].textContent=s.paused?'▶ ketuk untuk putar':'⏸ ketuk untuk jeda';
+stages.forEach(s=>{s.t=0;s.paused=still;draw(s);setPP(s);io.observe(s);s.onclick=()=>{s.paused=!s.paused;setPP(s);};});
+let lastTs=0;(function tick(ts){const dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;vis.forEach(s=>{if(!s.paused){s.t+=dt;draw(s);}});requestAnimationFrame(tick);})(0);
 
 
 /* navigasi */
