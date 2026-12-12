@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitung Keuntungan Bisnis</title>
+<style>
+  :root {
+    --bg: #f5f7fa; --card: #fff; --text: #1f2937; --muted: #6b7280;
+    --line: #e5e7eb; --primary: #2563eb; --good: #15803d; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { font-size: 1rem; margin: 0 0 4px; }
+  .card p.hint { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
+  .row { display: grid; grid-template-columns: 1fr 120px 36px; gap: 8px; margin-bottom: 8px; }
+  .row.sales { grid-template-columns: 1fr 70px 120px 36px; }
+  .row.head { font-size: .75rem; color: var(--muted); margin-bottom: 4px; }
+  input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+          font-size: .95rem; background: #fff; color: inherit; }
+  input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+  button { cursor: pointer; font: inherit; }
+  .del { border: 1px solid var(--line); background: #fff; border-radius: 8px; color: var(--muted); }
+  .del:hover { color: var(--bad); border-color: var(--bad); }
+  .add { margin-top: 4px; padding: 7px 12px; border: 1px dashed var(--primary); color: var(--primary);
+         background: transparent; border-radius: 8px; }
+  .add:hover { background: #eff6ff; }
+  .subtotal { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px;
+              border-top: 1px solid var(--line); font-weight: 600; }
+  .result { margin-top: 16px; }
+  .big { font-size: 2rem; font-weight: 700; margin: 4px 0 2px; }
+  .big.good { color: var(--good); } .big.bad { color: var(--bad); }
+  .label { color: var(--muted); font-size: .85rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 1.1rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .95rem; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-bottom: none; }
+  .actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .actions button:hover { border-color: var(--primary); color: var(--primary); }
+  .period { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .period input { max-width: 260px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💰 Hitung Keuntungan Bisnis</h1>
+  <p class="sub">Isi penjualan dan biaya, hasilnya dihitung otomatis. Data tersimpan di browser Anda.</p>
+
+  <div class="period">
+    <label for="periode" class="label">Periode:</label>
+    <input id="periode" placeholder="mis. Desember 2026">
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Penjualan</h2>
+      <p class="hint">Nama produk, jumlah terjual, dan harga jual per unit.</p>
+      <div class="row sales head"><span>Produk</span><span>Qty</span><span>Harga/unit</span><span></span></div>
+      <div id="sales"></div>
+      <button class="add" onclick="addSale()">+ Tambah produk</button>
+      <div class="subtotal"><span>Total pendapatan</span><span id="tRev">Rp 0</span></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Modal Barang (HPP)</h2>
+      <p class="hint">Biaya langsung untuk barang yang terjual: bahan baku, kemasan, beli stok.</p>
+      <div class="row head"><span>Keterangan</span><span>Jumlah (Rp)</span><span></span></div>
+      <div id="cogs"></div>
+      <button class="add" onclick="addCost('cogs')">+ Tambah biaya</button>
+      <div class="subtotal"><span>Total HPP</span><span id="tCogs">Rp 0</span></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Biaya Operasional</h2>
+      <p class="hint">Sewa, gaji, listrik, iklan, ongkir, dan lain-lain.</p>
+      <div class="row head"><span>Keterangan</span><span>Jumlah (Rp)</span><span></span></div>
+      <div id="opex"></div>
+      <button class="add" onclick="addCost('opex')">+ Tambah biaya</button>
+      <div class="subtotal"><span>Total operasional</span><span id="tOpex">Rp 0</span></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Pajak (opsional)</h2>
+      <p class="hint">Persentase dari laba sebelum pajak. Kosongkan jika tidak perlu.</p>
+      <div class="row" style="grid-template-columns:120px 1fr">
+        <input id="taxPct" type="number" min="0" max="100" step="0.1" placeholder="0">
+        <span class="label" style="align-self:center">% dari laba sebelum pajak</span>
+      </div>
+      <div class="subtotal"><span>Pajak</span><span id="tTax">Rp 0</span></div>
+    </section>
+  </div>
+
+  <section class="card result">
+    <h2>Hasil</h2>
+    <div class="label" id="resLabel">Laba bersih</div>
+    <div class="big" id="net">Rp 0</div>
+    <table>
+      <tr><td>Pendapatan</td><td id="rRev">Rp 0</td></tr>
+      <tr><td>− Modal barang (HPP)</td><td id="rCogs">Rp 0</td></tr>
+      <tr class="total"><td>= Laba kotor</td><td id="rGross">Rp 0</td></tr>
+      <tr><td>− Biaya operasional</td><td id="rOpex">Rp 0</td></tr>
+      <tr class="total"><td>= Laba sebelum pajak</td><td id="rEbt">Rp 0</td></tr>
+      <tr><td>− Pajak</td><td id="rTax">Rp 0</td></tr>
+      <tr class="total"><td>= Laba bersih</td><td id="rNet">Rp 0</td></tr>
+    </table>
+    <div class="stats">
+      <div class="stat"><span class="label">Margin laba kotor</span><b id="mGross">0%</b></div>
+      <div class="stat"><span class="label">Margin laba bersih</span><b id="mNet">0%</b></div>
+      <div class="stat"><span class="label">Titik impas (pendapatan)</span><b id="bep">–</b></div>
+    </div>
+    <div class="actions">
+      <button onclick="copyReport()">📋 Salin ringkasan</button>
+      <button onclick="window.print()">🖨️ Cetak</button>
+      <button onclick="resetAll()">🗑️ Mulai baru</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const KEY = 'hitung-untung-v1';
+const $ = id => document.getElementById(id);
+const rp = n => (n < 0 ? '−' : '') + 'Rp ' + Math.abs(Math.round(n)).toLocaleString('id-ID');
+const pct = n => (isFinite(n) ? n.toFixed(1).replace('.', ',') : '0') + '%';
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+
+let state = load();
+
+function defaults() {
+  return { periode: '', tax: '',
+    sales: [{ name: '', qty: '', price: '' }],
+    cogs:  [{ name: '', amount: '' }],
+    opex:  [{ name: '', amount: '' }] };
+}
+function load() {
+  try { return Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY))); }
+  catch { return defaults(); }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function render() {
+  $('periode').value = state.periode;
+  $('taxPct').value = state.tax;
+
+  $('sales').innerHTML = state.sales.map((r, i) => `
+    <div class="row sales">
+      <input value="${esc(r.name)}" placeholder="Nama produk" oninput="upd('sales',${i},'name',this.value)">
+      <input type="number" min="0" value="${r.qty}" placeholder="0" oninput="upd('sales',${i},'qty',this.value)">
+      <input type="number" min="0" value="${r.price}" placeholder="0" oninput="upd('sales',${i},'price',this.value)">
+      <button class="del" title="Hapus" onclick="del('sales',${i})">✕</button>
+    </div>`).join('');
+
+  for (const k of ['cogs', 'opex'])
+    $(k).innerHTML = state[k].map((r, i) => `
+      <div class="row">
+        <input value="${esc(r.name)}" placeholder="Keterangan" oninput="upd('${k}',${i},'name',this.value)">
+        <input type="number" min="0" value="${r.amount}" placeholder="0" oninput="upd('${k}',${i},'amount',this.value)">
+        <button class="del" title="Hapus" onclick="del('${k}',${i})">✕</button>
+      </div>`).join('');
+  calc();
+}
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+function upd(k, i, f, v) { state[k][i][f] = v; calc(); }
+function del(k, i) { state[k].splice(i, 1); if (!state[k].length) state[k].push(blank(k)); render(); save(); }
+function blank(k) { return k === 'sales' ? { name: '', qty: '', price: '' } : { name: '', amount: '' }; }
+function addSale() { state.sales.push(blank('sales')); render(); save(); }
+function addCost(k) { state[k].push(blank(k)); render(); save(); }
+
+let R = {};
+function calc() {
+  state.periode = $('periode').value;
+  state.tax = $('taxPct').value;
+
+  const rev = state.sales.reduce((s, r) => s + num(r.qty) * num(r.price), 0);
+  const cogs = state.cogs.reduce((s, r) => s + num(r.amount), 0);
+  const opex = state.opex.reduce((s, r) => s + num(r.amount), 0);
+  const gross = rev - cogs;
+  const ebt = gross - opex;
+  const tax = ebt > 0 ? ebt * num(state.tax) / 100 : 0;
+  const net = ebt - tax;
+
+  // Titik impas: biaya tetap (opex) / margin kotor per rupiah pendapatan
+  const gm = rev > 0 ? gross / rev : 0;
+  const bep = gm > 0 ? opex / gm : null;
+
+  R = { rev, cogs, opex, gross, ebt, tax, net, gm, bep };
+
+  $('tRev').textContent = $('rRev').textContent = rp(rev);
+  $('tCogs').textContent = $('rCogs').textContent = rp(cogs);
+  $('tOpex').textContent = $('rOpex').textContent = rp(opex);
+  $('tTax').textContent = $('rTax').textContent = rp(tax);
+  $('rGross').textContent = rp(gross);
+  $('rEbt').textContent = rp(ebt);
+  $('rNet').textContent = rp(net);
+
+  $('net').textContent = rp(net);
+  $('net').className = 'big ' + (net > 0 ? 'good' : net < 0 ? 'bad' : '');
+  $('resLabel').textContent = net < 0 ? 'Rugi bersih' : 'Laba bersih';
+  $('mGross').textContent = pct(rev ? gross / rev * 100 : 0);
+  $('mNet').textContent = pct(rev ? net / rev * 100 : 0);
+  $('bep').textContent = bep === null ? '–' : rp(bep);
+  save();
+}
+
+function copyReport() {
+  const t = `Laporan Keuntungan${state.periode ? ' – ' + state.periode : ''}
+Pendapatan        : ${rp(R.rev)}
+Modal barang      : ${rp(R.cogs)}
+Laba kotor        : ${rp(R.gross)} (${pct(R.rev ? R.gross / R.rev * 100 : 0)})
+Biaya operasional : ${rp(R.opex)}
+Pajak             : ${rp(R.tax)}
+${R.net < 0 ? 'RUGI BERSIH' : 'LABA BERSIH'}       : ${rp(R.net)} (${pct(R.rev ? R.net / R.rev * 100 : 0)})`;
+  navigator.clipboard.writeText(t).then(() => alert('Ringkasan disalin.'), () => prompt('Salin manual:', t));
+}
+function resetAll() {
+  if (confirm('Hapus semua data dan mulai baru?')) { state = defaults(); render(); save(); }
+}
+
+$('periode').addEventListener('input', calc);
+$('taxPct').addEventListener('input', calc);
+render();
+</script>
+</body>
+</html>
