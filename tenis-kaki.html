@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaki Tenis – Kekuatan & Kelincahan</title>
+<style>
+  :root{--bg:#0f1a14;--card:#182a20;--acc:#c6f135;--tx:#eef5ea;--mut:#9bb3a3;--red:#ff6b5e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:70px}
+  header{padding:18px 16px 8px}
+  h1{margin:0;font-size:1.4rem} h1 span{color:var(--acc)}
+  header p{margin:4px 0 0;color:var(--mut);font-size:.9rem}
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b130f;border-top:1px solid #2a4034}
+  nav button{flex:1;padding:14px 0;background:none;border:0;color:var(--mut);font-size:.95rem}
+  nav button.on{color:var(--acc);font-weight:700}
+  main{padding:8px 16px;max-width:560px;margin:auto}
+  section{display:none} section.on{display:block}
+  .card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+  .card h3{margin:0 0 4px;font-size:1.05rem}
+  .card .meta{color:var(--acc);font-size:.8rem;margin-bottom:6px}
+  .card p{margin:4px 0;color:var(--mut);font-size:.9rem;line-height:1.4}
+  .btn{background:var(--acc);color:#10200f;border:0;border-radius:12px;padding:14px 18px;font-size:1.05rem;font-weight:700;width:100%;margin:6px 0}
+  .btn.sec{background:#2a4034;color:var(--tx)}
+  .big{font-size:4.5rem;font-weight:800;text-align:center;margin:10px 0;line-height:1}
+  .cue{font-size:2.6rem;font-weight:800;text-align:center;min-height:200px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:#12221a;transition:background .1s}
+  label{display:block;margin:10px 0 4px;color:var(--mut);font-size:.85rem}
+  select,input{width:100%;padding:11px;border-radius:10px;border:1px solid #2a4034;background:#0f1a14;color:var(--tx);font-size:1rem}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .stat{display:flex;gap:10px}.stat div{flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:1.6rem;color:var(--acc)}
+  .stat small{color:var(--mut)}
+  .log{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #2a4034;font-size:.9rem}
+  .work{background:#1f3d14!important}.rest{background:#3a1f1b!important}
+  .tag{display:inline-block;background:#2a4034;border-radius:6px;padding:1px 7px;font-size:.72rem;margin-right:4px;color:var(--tx)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎾 Kaki <span>Tenis</span></h1>
+  <p>Latihan kekuatan & kelincahan kaki untuk permainan tenis Anda.</p>
+</header>
+<main>
+
+<!-- RENCANA -->
+<section id="plan" class="on">
+  <div class="stat">
+    <div><b id="stWeek">0</b><small>sesi 7 hari</small></div>
+    <div><b id="stTotal">0</b><small>total sesi</small></div>
+    <div><b id="stStreak">0</b><small>minggu beruntun</small></div>
+  </div>
+  <div class="card">
+    <h3>Jadwal mingguan (3–4 hari)</h3>
+    <p><b>Hari A – Kekuatan</b> (2×/minggu, beri jeda 48 jam): latihan di bawah bertanda <span class="tag">Kekuatan</span></p>
+    <p><b>Hari B – Kelincahan</b> (1–2×/minggu): tab <b>Drill</b>, 4–6 ronde × 30 detik</p>
+    <p><b>Selalu</b>: pemanasan 5 menit (jogging ringan, ayunan kaki, lunge dinamis). Istirahat 1 hari sebelum bermain pertandingan penting.</p>
+  </div>
+  <div id="exList"></div>
+  <div class="card"><p>⚠️ Berhenti bila ada nyeri sendi/tajam. Jika punya cedera lutut, pergelangan, atau kondisi jantung, konsultasikan dulu ke dokter/fisioterapis.</p></div>
+</section>
+
+<!-- TIMER -->
+<section id="timer">
+  <div class="card">
+    <h3>Timer sirkuit kekuatan</h3>
+    <div class="row">
+      <div><label>Kerja (detik)</label><input id="tWork" type="number" value="40" min="5"></div>
+      <div><label>Istirahat (detik)</label><input id="tRest" type="number" value="20" min="5"></div>
+      <div><label>Putaran</label><input id="tRounds" type="number" value="3" min="1"></div>
+    </div>
+  </div>
+  <div class="cue" id="tBox"><div><div id="tName" style="font-size:1.3rem">Siap?</div><div class="big" id="tClock">--</div><div id="tInfo" style="font-size:1rem;color:var(--mut);text-align:center"></div></div></div>
+  <button class="btn" id="tStart">Mulai sirkuit</button>
+  <button class="btn sec" id="tStop">Hentikan</button>
+</section>
+
+<!-- DRILL -->
+<section id="drill">
+  <div class="card">
+    <h3>Drill reaksi kelincahan</h3>
+    <p>Layar memberi aba-aba acak. Mulai dari posisi siap (split-step), geser cepat 2–3 langkah ke arah yang disebut, lalu kembali ke tengah. Letakkan HP di depan Anda, atau pakai 4 kerucut/penanda.</p>
+    <div class="row">
+      <div><label>Ronde (detik)</label><input id="dDur" type="number" value="30" min="10"></div>
+      <div><label>Jumlah ronde</label><input id="dRounds" type="number" value="4" min="1"></div>
+    </div>
+    <label>Kecepatan aba-aba</label>
+    <select id="dSpeed"><option value="2200">Pemula (2,2 dtk)</option><option value="1600" selected>Menengah (1,6 dtk)</option><option value="1100">Cepat (1,1 dtk)</option></select>
+    <label>Mode</label>
+    <select id="dMode"><option value="4">4 arah (kiri, kanan, maju, mundur)</option><option value="6">6 arah (+ diagonal belakang kiri/kanan)</option></select>
+  </div>
+  <div class="cue" id="dBox"><span id="dCue">Siap?</span></div>
+  <div class="big" id="dClock" style="font-size:2rem">--</div>
+  <button class="btn" id="dStart">Mulai drill</button>
+  <button class="btn sec" id="dStop">Hentikan</button>
+</section>
+
+<!-- RIWAYAT -->
+<section id="hist">
+  <div class="card">
+    <h3>Catat sesi</h3>
+    <label>Jenis latihan</label>
+    <select id="hType"><option>Kekuatan</option><option>Kelincahan</option><option>Pertandingan/Sparring</option></select>
+    <label>Durasi (menit)</label><input id="hMin" type="number" value="30" min="1">
+    <label>Rasa lelah (1 ringan – 10 sangat berat)</label><input id="hRpe" type="number" value="6" min="1" max="10">
+    <label>Catatan (mis. "kaki kiri goyah saat lunge")</label><input id="hNote" type="text">
+    <button class="btn" id="hSave">Simpan</button>
+  </div>
+  <div class="card"><h3>Riwayat</h3><div id="hList"><p>Belum ada catatan.</p></div>
+    <button class="btn sec" id="hClear">Hapus semua</button></div>
+</section>
+</main>
+
+<nav>
+  <button data-t="plan" class="on">Rencana</button>
+  <button data-t="timer">Timer</button>
+  <button data-t="drill">Drill</button>
+  <button data-t="hist">Riwayat</button>
+</nav>
+
+<script>
+const EX=[
+ {n:"Squat (beban badan → dumbbell)",k:"Kekuatan",d:"3×10–12",t:"Paha & bokong penopang tiap langkah. Turun 3 detik, naik cepat, lutut searah jari kaki."},
+ {n:"Lunge samping (lateral lunge)",k:"Kekuatan",d:"3×8 tiap sisi",t:"Meniru gerak menjangkau bola ke samping. Dorong kuat dari kaki yang menekuk."},
+ {n:"Lunge maju/mundur",k:"Kekuatan",d:"3×8 tiap kaki",t:"Stabilitas lutut & kontrol saat menahan bola pendek."},
+ {n:"Single-leg Romanian deadlift",k:"Kekuatan",d:"3×8 tiap kaki",t:"Hamstring & keseimbangan satu kaki untuk pukulan jangkauan jauh."},
+ {n:"Calf raise (naik jinjit)",k:"Kekuatan",d:"3×15",t:"Betis & Achilles untuk ledakan langkah pertama."},
+ {n:"Plank",k:"Kekuatan",d:"3×30–45 dtk",t:"Inti tubuh menyalurkan tenaga dari kaki ke raket."},
+ {n:"Jump squat / box jump",k:"Kekuatan",d:"3×6",t:"Tenaga ledak. Mendarat pelan dan lutut tidak ke dalam."},
+ {n:"Split-step di tempat",k:"Kelincahan",d:"4×20 detik",t:"Lompat kecil saat lawan memukul, mendarat dua kaki selebar bahu, lalu bereaksi."},
+ {n:"Langkah ladder (in-in-out-out)",k:"Kelincahan",d:"4–6 lintasan",t:"Kaki cepat & ringan di ujung telapak. Tanpa tangga: pakai garis di lantai."},
+ {n:"Side shuffle 5 m (bolak-balik)",k:"Kelincahan",d:"6 lintasan",t:"Jangan menyilang kaki; tetap rendah, bahu menghadap net."},
+ {n:"Drill 'T' / 4 kerucut",k:"Kelincahan",d:"5 putaran",t:"Sprint pendek ke tiap kerucut, sentuh, kembali ke tengah. Catat waktu & coba kalahkan."},
+ {n:"Skater jump",k:"Kelincahan",d:"3×10",t:"Lompat lateral satu kaki ke kaki lain; latih tolakan & pendaratan stabil."}
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$('#exList').innerHTML=EX.map(e=>`<div class="card"><div class="meta"><span class="tag">${e.k}</span>${e.d}</div><h3>${e.n}</h3><p>${e.t}</p></div>`).join('');
+
+/* navigasi */
+$$('nav button').forEach(b=>b.onclick=()=>{
+  $$('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  if(b.dataset.t==='hist')renderHist();
+});
+
+/* bunyi & getar */
+let ac;
+function beep(f=880,ms=120){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+  g.gain.value=.15;o.start();o.stop(ac.currentTime+ms/1000);}catch(e){}
+  if(navigator.vibrate)navigator.vibrate(ms);}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=1.15;speechSynthesis.speak(u);}catch(e){}}
+
+/* timer sirkuit */
+let tInt;
+function stopTimer(msg){clearInterval(tInt);tInt=null;$('#tBox').className='cue';$('#tName').textContent=msg||'Dihentikan';$('#tClock').textContent='--';}
+$('#tStop').onclick=()=>stopTimer();
+$('#tStart').onclick=()=>{
+  if(tInt)return;
+  const W=+$('#tWork').value,R=+$('#tRest').value,N=+$('#tRounds').value;
+  const strength=EX.filter(e=>e.k==='Kekuatan');
+  const steps=[];
+  for(let r=1;r<=N;r++)strength.forEach((e,i)=>{steps.push({type:'work',d:W,name:e.n,info:`Putaran ${r}/${N} · ${i+1}/${strength.length}`});steps.push({type:'rest',d:R,name:'Istirahat',info:'Berikutnya: '+(strength[i+1]?strength[i+1].n:(r<N?strength[0].n:'selesai'))});});
+  let i=0,left=0;
+  const load=()=>{const s=steps[i];left=s.d;$('#tBox').className='cue '+s.type;$('#tName').textContent=s.name;$('#tInfo').textContent=s.info;$('#tClock').textContent=left;
+    beep(s.type==='work'?1000:600,250);say(s.name);};
+  load();
+  tInt=setInterval(()=>{left--;
+    if(left>0){$('#tClock').textContent=left;if(left<=3)beep(700,80);return;}
+    i++;if(i>=steps.length){stopTimer('Selesai! Catat di Riwayat 💪');beep(1200,500);return;}
+    load();},1000);
+};
+
+/* drill reaksi */
+let dInt,dTick;
+const DIR4=[["⬅️ KIRI","kiri"],["➡️ KANAN","kanan"],["⬆️ MAJU","maju"],["⬇️ MUNDUR","mundur"]];
+const DIR6=DIR4.concat([["↙️ BELAKANG KIRI","belakang kiri"],["↘️ BELAKANG KANAN","belakang kanan"]]);
+function stopDrill(msg){clearInterval(dInt);clearTimeout(dTick);dInt=dTick=null;$('#dBox').className='cue';$('#dCue').textContent=msg||'Dihentikan';$('#dClock').textContent='--';}
+$('#dStop').onclick=()=>stopDrill();
+$('#dStart').onclick=()=>{
+  if(dInt)return;
+  const dur=+$('#dDur').value,rounds=+$('#dRounds').value,gap=+$('#dSpeed').value,dirs=$('#dMode').value==='6'?DIR6:DIR4;
+  let round=1,left=dur,resting=false,last=-1;
+  const cue=()=>{ if(resting)return;
+    let k;do{k=Math.floor(Math.random()*dirs.length);}while(k===last&&dirs.length>1);last=k;
+    $('#dCue').textContent='SPLIT!';beep(500,60);
+    setTimeout(()=>{if(resting||!dInt)return;$('#dCue').textContent=dirs[k][0];beep(900,100);say(dirs[k][1]);},350);
+    dTick=setTimeout(cue,gap);};
+  const startRound=()=>{resting=false;left=dur;$('#dBox').className='cue work';$('#dClock').textContent=`Ronde ${round}/${rounds} · ${left}s`;cue();};
+  startRound();
+  dInt=setInterval(()=>{left--;
+    if(!resting){ if(left>0){$('#dClock').textContent=`Ronde ${round}/${rounds} · ${left}s`;return;}
+      if(round>=rounds){stopDrill('Selesai! Catat di Riwayat 💪');beep(1200,500);return;}
+      resting=true;left=30;clearTimeout(dTick);$('#dBox').className='cue rest';$('#dCue').textContent='Istirahat';beep(600,300);$('#dClock').textContent='Istirahat · 30s';}
+    else{ if(left>0){$('#dClock').textContent=`Istirahat · ${left}s`;return;}
+      round++;startRound();}
+  },1000);
+};
+
+/* riwayat */
+const KEY='kakiTenisLog';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+const save=l=>localStorage.setItem(KEY,JSON.stringify(l));
+function weekId(d){const t=new Date(d);t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()+6)%7));return t.getTime();}
+function renderHist(){
+  const l=load();
+  $('#hList').innerHTML=l.length?l.slice().reverse().map(x=>`<div class="log"><span>${new Date(x.t).toLocaleDateString('id-ID',{day:'numeric',month:'short'})} · ${x.type} · ${x.min} mnt · RPE ${x.rpe}${x.note?'<br><small style="color:var(--mut)">'+x.note.replace(/</g,'&lt;')+'</small>':''}</span></div>`).join(''):'<p>Belum ada catatan.</p>';
+  const now=Date.now();
+  $('#stTotal').textContent=l.length;
+  $('#stWeek').textContent=l.filter(x=>now-x.t<6048e5).length;
+  const wk=new Set(l.filter(x=>x.type!=='Pertandingan/Sparring').map(x=>weekId(x.t)));
+  let s=0,w=weekId(now);if(!wk.has(w))w-=6048e5;while(wk.has(w)){s++;w-=6048e5;}
+  $('#stStreak').textContent=s;
+}
+$('#hSave').onclick=()=>{const l=load();l.push({t:Date.now(),type:$('#hType').value,min:+$('#hMin').value,rpe:+$('#hRpe').value,note:$('#hNote').value.trim()});save(l);$('#hNote').value='';renderHist();};
+$('#hClear').onclick=()=>{if(confirm('Hapus semua riwayat?')){save([]);renderHist();}};
+renderHist();
+</script>
+</body>
+</html>
